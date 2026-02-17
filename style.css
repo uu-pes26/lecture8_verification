@@ -179,3 +179,7 @@ ul > ul > li {
 .katex {
     font-size: 2rem !important; 
 }
+
+
+.showlefthalf img { clip-path: inset(0 50% 0 0); /* left half only */ } 
+.showrighthalf img { clip-path: inset(0 0 0 50%); /* right half only */ }

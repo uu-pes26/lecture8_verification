@@ -38,7 +38,6 @@
 	<h3>Outline</h3>
 	<ul>
 		<li>Background</li>
-		<li>Transition systems</li>
 		<li>Model checking</li>
 		<li>Deductive Verification</li>
 	</ul>
@@ -101,9 +100,11 @@
 <section>
 	<h3>What is <emph>correct</emph>?</h3>
 	<ul>
-		<li class="fragment fade-up">Intuitively, a <emph>mathematical proof</emph> has been found that given properties hold</li>
-		<li class="fragment fade-up">All preconditions are respected</li>
-		<li class="fragment fade-up">All postconditions are always true</li>
+		<li class="fragment fade-up">A <emph>mathematical proof</emph> has been found that given properties hold</li>
+		<ul>
+			<li class="fragment fade-up">All preconditions are respected</li>
+			<li class="fragment fade-up">All postconditions are always true</li>
+		</ul>
 		<li class="fragment fade-up">Different from testing</li>
 		<ul>
 			<li class="fragment fade-up"><emph>All</emph> possible program inputs and scenarios considered</li>
@@ -161,7 +162,7 @@
 <section>
 	<h3>Abstract interpretation</h3>
 	<ul>
-		<li class="fragment fade-up">Techniques based on fixed-point computation</li>
+		<li class="fragment fade-up">Checks an (over-)approximation of the program's behavior</li>
 		<li class="fragment fade-up">Good for "weaker" properties</li>
 		<ul>
 			<li class="fragment fade-up">Absence of arithmetic overflows</li>
@@ -200,7 +201,7 @@
 </section>
 
 <section>
-	<h3>Example - Clang</h3>
+	<h3>Example - Clang Static Analyzer</h3>
 	<pre class="C">
 		<code data-trim data-noescape data-line-numbers="|2|">
 			void f(void) {
@@ -231,6 +232,10 @@
 </section>
 
 <section>
+	<h1>Model Checking</h1>
+</section>
+
+<section>
 	<h3>Transition systems</h3>
 	<ul>
 		<li class="fragment fade-up">A way of capturing the program states</li>
@@ -248,14 +253,15 @@
 	<h3>Program as transition system</h3>
 	<ul>
 		<li class="fragment fade-up">$S = \text{ControlLocations} \times \text{VariableValuations}$</li>
-		<li class="fragment fade-up">$I = \{\text{InitialControlState}\} \times \{\text{InitialValues}\}$</li>
+		<li class="fragment fade-up">$I = \{\text{InitialControlLocations}\} \times \{\text{InitialValues}\}$</li>
 		<li class="fragment fade-up">$\rightarrow = ...$</li>
 	</ul>
 </section>
 
 <section>
-	<h3>Safety for transition system</h3>
+	<h3>Safety for transition systems</h3>
 	<ul>
+		<li>'Safety' = nothing bad happens</li>
 		<li class="fragment fade-up">Identify set $\text{Err} \subseteq S$ of <emph>error states</emph></li>
 		<li class="fragment fade-up">System $(S, I, \rightarrow)$ is <emph>safe</emph> if there is no path 
 			$s_0 \rightarrow s_1 \rightarrow ... \rightarrow s_n$ with $s_0 \in I$ and $s_n \in \text{Err}$</li>
@@ -278,8 +284,23 @@
 </section>
 
 <section data-background-color="white">
+	<div style="clip-path: inset(0 70% 0 0);">
+		<img class="r-stretch" src="images/transition_tree.drawio.svg">
+	</div>
+	<!-- all possible states for when (a,b) are (F, F) and (T, F)-->
+</section>
+
+<section data-background-color="white">
+	<div style="clip-path: inset(0 40% 0 0);">
+		<img class="r-stretch" src="images/transition_tree.drawio.svg">
+	</div>
+	<!-- all possible states -->
+</section>
+
+<section data-background-color="white">
 	<img class="r-stretch" src="images/transition_tree.drawio.svg">
 </section>
+
 
 <section>
 	<h3>Explicit-state model checking</h3>
@@ -294,7 +315,7 @@
 		</li>
 		<li class="fragment fade-up">Several solutions exist
 			<ul>
-				<li class="fragment fade-up">E.g., based on state space abstraction, or bounding the number of steps in state exploration</li>
+				<li class="fragment fade-up">E.g., represent states using symbolic variables, use abstraction of transition systems, or only analyze the first $k$ steps</li>
 				<li class="fragment fade-up">Check videos of prior course offering (link on Studium)</li>
 			</ul>
 		</li>
@@ -344,7 +365,7 @@
 				hold after execution of $s$ has finished
 			</li>
 		</ul>
-		<li class="fragment fade-up">How can we apply this to C programs?</li>
+		<li class="fragment fade-up">How to verify contracts in C programs?</li>
 	</ul>
 </section>
 
@@ -562,9 +583,9 @@
 	<h3>WP for different computations</h3>
 	<ul>
 		<li class="fragment fade-up">Assignment</li>
-		<div class="fragment fade-up">$wp(x := E, Q) = Q[x \leftarrow E]$</div>
+		<div class="fragment fade-up">$wp(x := E, Q) =$<span class="fragment fade-up">$\ Q[x \leftarrow E]$</span></div>
 		<li class="fragment fade-up">Sequence of statements</li>
-		<div class="fragment fade-up">$wp(S_1;S_2, Q) = wp(S_1, wp(S_2, Q))$</div>
+		<div class="fragment fade-up">$wp(S_1;S_2, Q) = $<span class="fragment fade-up">$\ wp(S_1, wp(S_2, Q))$</span></div>
 		<li class="fragment fade-up">Conditional execution</li>
 		<div class="fragment fade-up">$wp(if\; B\; then\; S_1\; else\; S_2, Q) = \\ (B \rightarrow wp(S_1, Q)) \wedge (\neg B \rightarrow wp(S_2, Q))
 			= \\(B \wedge wp(S_1, Q)) \vee (\neg B \wedge wp(S_2, Q))
@@ -646,7 +667,7 @@
 	<h3>Example</h3>
 	<pre class="C"><code data-trim data-noescape data-line-numbers="">
 		/* { x >= 5 } */
-		/* { ((x - 2) * 2 > 0 /\ B) /\ ((x - 4) * 2 > 0 /\ !B)} */ 
+		/* { ((x - 2) * 2 > 0 /\ B) \/ ((x - 4) * 2 > 0 /\ !B)} */ 
 		if (B) 
 			/* { (x - 2) * 2 > 0 /\ B } */ 
 			x = x - 2; 
@@ -663,7 +684,7 @@
 	<h3>Example</h3>
 	<pre class="C"><code data-trim data-noescape data-line-numbers="">
 		/* { x >= 5 } */
-		/* { (x > 2 /\ B) /\ (x > 4 /\ !B) } */ 
+		/* { (x > 2 /\ B) \/ (x > 4 /\ !B) } */ 
 		if (B) 
 			/* { (x - 2) * 2 > 0 /\ B } */
 			x = x - 2; 
@@ -679,7 +700,7 @@
 <section>
 	<h3>Example</h3>
 	<pre class="C"><code data-trim data-noescape data-line-numbers="">
-		/* { x >= 5 } => { (x > 2 /\ B) /\ (x > 4 /\ !B) } */
+		/* { x >= 5 } => { (x > 2 /\ B) \/ (x > 4 /\ !B) } */
 		/* { (x > 2 /\ B) /\ (x > 4 /\ !B) } */ 
 		if (B) 
 			/* { (x - 2) * 2 > 0 /\ B } */
@@ -704,9 +725,11 @@
 		</ul>
 		<li class="fragment fade-up"><emph>Variant</emph></li>
 		<ul>
-			<li class="fragment fade-up">Something that changes with every loop iteration</li>
+			<li class="fragment fade-up">Provides an upper bound on the number of iterations</li>
+			<li class="fragment fade-up">Expression which strictly decreases at each iteration</li>
+			<li class="fragment fade-up">But remains $>=0$</li>
 			<li class="fragment fade-up">Needed for termination proof</li>
-			<li class="fragment fade-up">Loop variant needs to decrease monotonically</li>
+			
 		</ul>
 		<li class="fragment fade-up">More in Lab 4!</li>
 	</ul>
@@ -724,10 +747,11 @@
 			<li class="fragment fade-up">Specification generation (RTE, Aorai)</li>
 			<li class="fragment fade-up">Verification (weakest precondition, abstract interpretation)</li>
 		</ul>
-		<li class="fragment fade-up">Highly recommended reading after lab 4:</li>
+		<li class="fragment fade-up">Highly recommended reading after lab 4:
 		<ul>
-			<li class="fragment fade-up">A Lesson on Verification of IoT Software with Frama-C (Blanchard et al, HPCS 2019)</li>
+			<li>A Lesson on Verification of IoT Software with Frama-C (Blanchard et al, HPCS 2018)</li>
 		</ul>
+		</li>
 		
 	</ul>
 </section>
